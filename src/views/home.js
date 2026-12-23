@@ -1,5 +1,10 @@
 import { CORE_FACTS } from '../data/coreFacts.js';
-import { getCoreMasteryCount, getState, resetProgress } from '../lib/storage.js';
+import {
+  getCoreMasteryCount,
+  getParentSettings,
+  getState,
+  getTodayReport
+} from '../lib/storage.js';
 
 export function renderHomeView(container, ctx) {
   const state = getState();
@@ -10,6 +15,9 @@ export function renderHomeView(container, ctx) {
     state.totalAnswered > 0
       ? Math.round((state.totalCorrect / state.totalAnswered) * 100)
       : 0;
+
+  const today = getTodayReport();
+  const ps = getParentSettings();
 
   container.innerHTML = `
     <section class="hero-card">
@@ -30,6 +38,37 @@ export function renderHomeView(container, ctx) {
         <div class="progress-track">
           <div class="progress-fill" style="width: ${pct}%"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="card daily-card ${today.targetMet ? 'is-met' : ''}" aria-label="Target harian dan laporan orang tua">
+      <div class="daily-card-top">
+        <div>
+          <span class="badge ${today.targetMet ? 'badge-mint' : 'badge-sky'}">
+            ${today.targetMet ? '✅ Target Hari Ini Tercapai!' : '🎯 Target Harian'}
+          </span>
+          <h2 class="daily-card-title">
+            ${
+              today.targetMet
+                ? `Hore! Bonus +${ps.bonusMinutes} menit siap diklaim!`
+                : `${today.qualifyingCorrect} / ${ps.targetCorrect} soal benar (${today.qualifyingAccuracy}%)`
+            }
+          </h2>
+          <p class="daily-card-sub">
+            Syarat: <strong>${today.minLevelOption.short}</strong> • Akurasi min. ${ps.targetAccuracy}%
+            ${today.bonusClaimed ? ' • 🎁 Bonus diberikan' : ''}
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-go-parent="settings" aria-label="Pengaturan Orang Tua">🔒 Orang Tua</button>
+      </div>
+      <div class="progress-track progress-track-light" style="margin: 12px 0;">
+        <div class="progress-fill ${today.targetMet ? 'progress-fill-mint' : 'progress-fill-sky'}" style="width: ${today.progressPct}%"></div>
+      </div>
+      <div class="daily-card-actions">
+        <button type="button" class="btn ${today.targetMet ? 'btn-mint' : 'btn-soft'} btn-sm" data-go-parent="report">
+          ${today.targetMet ? '📲 Kirim Laporan ke WA' : '📊 Lihat Laporan & Riwayat'}
+        </button>
+        <span class="daily-stars-pill tabular">Hari ini: ⭐ +${today.stars}</span>
       </div>
     </section>
 
@@ -92,16 +131,6 @@ export function renderHomeView(container, ctx) {
           <span>Hafal 6×7 = 42, otomatis tahu 42÷6 = 7 dan 42÷7 = 6.</span>
         </div>
       </div>
-
-      ${
-        state.totalAnswered > 0 || state.stars > 0
-          ? `
-        <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-progress">🔄 Reset Kemajuan</button>
-        </div>
-      `
-          : ''
-      }
     </section>
   `;
 
@@ -112,17 +141,12 @@ export function renderHomeView(container, ctx) {
     });
   });
 
-  const resetBtn = container.querySelector('#btn-reset-progress');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      const ok = window.confirm('Yakin mau mengulang semua bintang, streak, dan kemajuan belajar dari awal?');
-      if (!ok) return;
-      resetProgress();
-      ctx.updateHud();
-      ctx.showToast('Kemajuan sudah direset. Semangat mulai baru!');
-      renderHomeView(container, ctx);
+  container.querySelectorAll('[data-go-parent]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ctx.audio.tap();
+      ctx.navigate('parent', { tab: btn.dataset.goParent });
     });
-  }
+  });
 
   return () => {};
 }

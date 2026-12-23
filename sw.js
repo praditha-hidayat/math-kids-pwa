@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bintang-kalibagi-v1';
+const CACHE_NAME = 'bintang-kalibagi-v2';
 
 const APP_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const APP_ASSETS = [
   './src/views/guide.js',
   './src/views/quiz.js',
   './src/views/game.js',
+  './src/views/parent.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

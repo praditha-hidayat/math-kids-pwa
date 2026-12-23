@@ -24,6 +24,11 @@ Ringan, **tanpa framework / build step** (Vanilla HTML, CSS, JavaScript ES Modul
    - **Matching (Cocokkan Kartu)** 6 pasang kartu soal & jawaban dengan pencatat rekor langkah terbaik.
    - Sistem **bintang**, **streak**, dan penguasaan 15 perkalian inti tersimpan otomatis di `localStorage`.
 5. **Efek Suara Offline** berbasis Web Audio API (tanpa file mp3 eksternal, bisa dimatikan/dinyalakan).
+6. **Target Harian, PIN Orang Tua & Laporan WA (untuk Bonus Family Link)**
+   - Target harian (jumlah soal benar, akurasi minimal, dan syarat level soal agar tidak sekadar mengulang soal mudah).
+   - Riwayat 14 hari terakhir + **Kode Bukti Harian** (anti-edit teks).
+   - Kirim laporan ke **Grup Keluarga WA** (mode *Pilih Grup / Kontak* via `wa.me/?text=...`) atau langsung ke 1 nomor pribadi orang tua.
+   - Pengaturan target, penanda **Bonus Diberikan**, verifikasi kode bukti, dan **Reset Kemajuan** dilindungi **PIN 4 digit** (PIN awal: `1234`, bisa langsung diganti).
 
 ## Struktur Folder
 

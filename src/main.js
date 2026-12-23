@@ -3,6 +3,7 @@ import { getState, setSoundEnabled } from './lib/storage.js';
 import { renderGameView } from './views/game.js';
 import { renderGuideView } from './views/guide.js';
 import { renderHomeView } from './views/home.js';
+import { renderParentView } from './views/parent.js';
 import { renderQuizView } from './views/quiz.js';
 
 const viewEl = document.getElementById('app-view');
@@ -23,7 +24,8 @@ const routes = {
   home: renderHomeView,
   guide: renderGuideView,
   quiz: renderQuizView,
-  game: renderGameView
+  game: renderGameView,
+  parent: renderParentView
 };
 
 let currentCleanup = null;

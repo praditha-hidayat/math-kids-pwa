@@ -1,6 +1,6 @@
 import { buildHint, pickPraise, renderDotVisualHTML } from '../data/hints.js';
 import { generateSession } from '../lib/questionGen.js';
-import { recordAnswer } from '../lib/storage.js';
+import { getParentSettings, getTodayReport, recordAnswer, recordSessionCompleted } from '../lib/storage.js';
 
 const TOTAL_QUESTIONS = 10;
 
@@ -61,10 +61,11 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     answered = true;
     lastSelectedChoice = numericValue;
 
-    const { earnedStars, streakBonus } = recordAnswer({
+    const { earnedStars, streakBonus, justMetDailyTarget } = recordAnswer({
       key: q.factKey,
       isCorrect,
-      starBonus: 1
+      starBonus: 1,
+      level
     });
     ctx.updateHud(isCorrect);
 
@@ -78,7 +79,12 @@ export function renderQuizView(container, ctx, initialParams = {}) {
         title: `${pickPraise()}${extraText}`,
         text: `${q.shortPrompt} = ${q.answer}`
       };
-      if (streakBonus) ctx.launchConfetti(18);
+      if (justMetDailyTarget) {
+        ctx.launchConfetti(36);
+        ctx.showToast('🎉 Target harian tercapai! Siap kirim laporan ke WA!');
+      } else if (streakBonus) {
+        ctx.launchConfetti(18);
+      }
     } else {
       ctx.audio.wrong();
       const hint = buildHint(q);
@@ -136,6 +142,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   function goNext() {
     ctx.audio.tap();
     if (index + 1 >= questions.length) {
+      recordSessionCompleted();
       phase = 'summary';
       if (score >= 8) {
         ctx.audio.win();
@@ -407,6 +414,12 @@ export function renderQuizView(container, ctx, initialParams = {}) {
       message = 'Sedikit lagi sempurna. Hebat usahamu!';
     }
 
+    const report = getTodayReport();
+    const ps = getParentSettings();
+    const dailyBannerHTML = report.targetMet
+      ? `<div class="daily-summary-banner is-done">🎉 <strong>Target Harian Tercapai!</strong> (${report.qualifyingCorrect}/${ps.targetCorrect} benar • ${report.qualifyingAccuracy}%). Yuk kirim laporan ke WA!</div>`
+      : `<div class="daily-summary-banner">🎯 Progres target hari ini: <strong>${report.qualifyingCorrect}/${ps.targetCorrect}</strong> benar (${report.qualifyingAccuracy}%).</div>`;
+
     container.innerHTML = `
       <section class="card summary-card">
         <div class="summary-emoji" aria-hidden="true">${emoji}</div>
@@ -428,7 +441,10 @@ export function renderQuizView(container, ctx, initialParams = {}) {
           </div>
         </div>
 
+        ${dailyBannerHTML}
+
         <div class="summary-actions">
+          ${report.targetMet ? '<button type="button" class="btn btn-mint btn-lg" id="btn-to-report">📲 Kirim Laporan WA</button>' : ''}
           <button type="button" class="btn btn-amber btn-lg" id="btn-retry">🔄 Main Lagi</button>
           <button type="button" class="btn btn-ghost btn-lg" id="btn-setup">⚙️ Ganti Level</button>
           <button type="button" class="btn btn-soft btn-lg" id="btn-to-guide">📘 Cek Panduan</button>
@@ -436,6 +452,13 @@ export function renderQuizView(container, ctx, initialParams = {}) {
       </section>
     `;
 
+    const toReportBtn = container.querySelector('#btn-to-report');
+    if (toReportBtn) {
+      toReportBtn.addEventListener('click', () => {
+        ctx.audio.tap();
+        ctx.navigate('parent');
+      });
+    }
     container.querySelector('#btn-retry').addEventListener('click', startQuiz);
     container.querySelector('#btn-setup').addEventListener('click', () => {
       ctx.audio.tap();

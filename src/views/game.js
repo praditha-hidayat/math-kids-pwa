@@ -3,6 +3,7 @@ import {
   addStars,
   getState,
   recordAnswer,
+  recordSessionCompleted,
   updateMatchBest,
   updateSpeedBest
 } from '../lib/storage.js';
@@ -158,8 +159,17 @@ export function renderGameView(container, ctx) {
     speedLocked = true;
     const isCorrect = choice === speedQ.answer;
 
-    recordAnswer({ key: speedQ.factKey, isCorrect, starBonus: 1 });
+    const { justMetDailyTarget } = recordAnswer({
+      key: speedQ.factKey,
+      isCorrect,
+      starBonus: 1,
+      level: gameLevel
+    });
     ctx.updateHud(isCorrect);
+    if (justMetDailyTarget) {
+      ctx.launchConfetti(36);
+      ctx.showToast('🎉 Target harian tercapai! Siap kirim laporan ke WA!');
+    }
 
     if (isCorrect) {
       speedScore += 1;
@@ -191,6 +201,7 @@ export function renderGameView(container, ctx) {
 
   function finishSpeedQuiz() {
     clearTimers();
+    recordSessionCompleted();
     const { isNewBest } = updateSpeedBest(speedScore);
     speedIsNewBest = isNewBest;
     screen = 'speedDone';
@@ -317,13 +328,23 @@ export function renderGameView(container, ctx) {
     if (isMatch) {
       matchedIds.add(firstPick.id);
       matchedIds.add(card.id);
-      recordAnswer({ key: card.factKey, isCorrect: true, starBonus: 1 });
+      const { justMetDailyTarget } = recordAnswer({
+        key: card.factKey,
+        isCorrect: true,
+        starBonus: 1,
+        level: gameLevel
+      });
       ctx.updateHud(true);
       ctx.audio.correct();
       firstPick = null;
+      if (justMetDailyTarget) {
+        ctx.launchConfetti(36);
+        ctx.showToast('🎉 Target harian tercapai! Siap kirim laporan ke WA!');
+      }
 
       if (matchedIds.size === deck.length) {
         addStars(3); // Bonus for finishing the board!
+        recordSessionCompleted();
         ctx.updateHud(true);
         const { isNewBest } = updateMatchBest(matchMoves);
         matchIsNewBest = isNewBest;
