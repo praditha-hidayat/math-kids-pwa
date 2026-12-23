@@ -11,7 +11,9 @@ const hudStarsEl = document.getElementById('hud-stars');
 const hudStreakEl = document.getElementById('hud-streak');
 const soundBtn = document.getElementById('btn-sound-toggle');
 const soundIcon = document.getElementById('sound-icon');
+const navEl = document.querySelector('.bottom-nav');
 const navItems = Array.from(document.querySelectorAll('.nav-item'));
+const brandLink = document.getElementById('brand-link');
 const confettiLayer = document.getElementById('confetti-layer');
 const toastEl = document.getElementById('toast');
 const installBanner = document.getElementById('install-banner');
@@ -32,6 +34,23 @@ let currentCleanup = null;
 let currentRoute = null;
 let toastTimer = null;
 let deferredInstallPrompt = null;
+let navLocked = false;
+let navLockMessage = '🔒 Menu terkunci selama latihan. Tekan ← Pengaturan untuk keluar.';
+
+function setNavLocked(locked, message) {
+  navLocked = Boolean(locked);
+  if (message) navLockMessage = message;
+  if (navEl) {
+    navEl.classList.toggle('is-locked', navLocked);
+    navEl.setAttribute('aria-disabled', navLocked ? 'true' : 'false');
+  }
+  navItems.forEach((btn) => {
+    btn.setAttribute('aria-disabled', navLocked ? 'true' : 'false');
+  });
+  if (brandLink) {
+    brandLink.setAttribute('aria-disabled', navLocked ? 'true' : 'false');
+  }
+}
 
 function updateHud(animate = false) {
   const s = getState();
@@ -82,6 +101,7 @@ function navigate(route, params = {}) {
     currentCleanup();
     currentCleanup = null;
   }
+  setNavLocked(false);
 
   currentRoute = target;
   if (window.location.hash !== `#${target}`) {
@@ -102,6 +122,7 @@ function navigate(route, params = {}) {
 
 const ctx = {
   navigate,
+  setNavLocked,
   updateHud,
   showToast,
   launchConfetti,
@@ -111,13 +132,21 @@ const ctx = {
 // Navigation bindings
 navItems.forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (navLocked) {
+      showToast(navLockMessage);
+      return;
+    }
     audio.tap();
     navigate(btn.dataset.route);
   });
 });
 
-document.getElementById('brand-link').addEventListener('click', (e) => {
+brandLink.addEventListener('click', (e) => {
   e.preventDefault();
+  if (navLocked) {
+    showToast(navLockMessage);
+    return;
+  }
   audio.tap();
   navigate('home');
 });
@@ -132,6 +161,11 @@ soundBtn.addEventListener('click', () => {
 
 window.addEventListener('hashchange', () => {
   const hashRoute = window.location.hash.replace('#', '').trim();
+  if (navLocked && hashRoute !== currentRoute) {
+    window.history.replaceState(null, '', `#${currentRoute}`);
+    showToast(navLockMessage);
+    return;
+  }
   if (hashRoute && routes[hashRoute] && hashRoute !== currentRoute) {
     navigate(hashRoute);
   }

@@ -21,6 +21,15 @@ const DEFAULT_PARENT_SETTINGS = {
   bonusMinutes: 15
 };
 
+const DEFAULT_GAME_BESTS = {
+  trueFalse: 0,
+  missing: 0,
+  monsterWins: 0,
+  bubble: 0,
+  survival: 0,
+  cakeWins: 0
+};
+
 const DEFAULT_STATE = {
   stars: 0,
   streak: 0,
@@ -29,6 +38,7 @@ const DEFAULT_STATE = {
   totalCorrect: 0,
   speedBestScore: 0,
   matchBestMoves: 0,
+  gameBests: { ...DEFAULT_GAME_BESTS },
   soundEnabled: true,
   mastery: {},
   dailyHistory: {},
@@ -123,6 +133,10 @@ function readRaw() {
       mastery: parsed.mastery && typeof parsed.mastery === 'object' ? parsed.mastery : {},
       dailyHistory:
         parsed.dailyHistory && typeof parsed.dailyHistory === 'object' ? parsed.dailyHistory : {},
+      gameBests: {
+        ...DEFAULT_GAME_BESTS,
+        ...(parsed.gameBests && typeof parsed.gameBests === 'object' ? parsed.gameBests : {})
+      },
       parentSettings: {
         ...DEFAULT_PARENT_SETTINGS,
         ...(parsed.parentSettings && typeof parsed.parentSettings === 'object'
@@ -404,6 +418,21 @@ export function updateMatchBest(moves) {
   return { state: s, isNewBest };
 }
 
+export function updateGameBest(key, value = 1, mode = 'max') {
+  const s = readRaw();
+  const prev = s.gameBests?.[key] || 0;
+  let isNewBest = false;
+  if (mode === 'inc') {
+    s.gameBests[key] = prev + value;
+    isNewBest = true;
+  } else {
+    isNewBest = value > prev;
+    if (isNewBest) s.gameBests[key] = value;
+  }
+  if (isNewBest) writeRaw(s);
+  return { state: s, isNewBest, best: s.gameBests[key] };
+}
+
 export function setSoundEnabled(enabled) {
   const s = readRaw();
   s.soundEnabled = Boolean(enabled);
@@ -433,6 +462,7 @@ export function resetProgress({ keepSettings = true } = {}) {
     ...DEFAULT_STATE,
     mastery: {},
     dailyHistory: {},
+    gameBests: { ...DEFAULT_GAME_BESTS },
     soundEnabled: current.soundEnabled,
     parentSettings: keepSettings
       ? { ...current.parentSettings }

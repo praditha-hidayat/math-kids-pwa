@@ -159,6 +159,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   }
 
   function render() {
+    ctx.setNavLocked?.(phase === 'playing');
     if (phase === 'setup') renderSetup();
     else if (phase === 'playing') renderQuestion();
     else renderSummary();
@@ -474,6 +475,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   render();
 
   return () => {
+    ctx.setNavLocked?.(false);
     window.removeEventListener('keydown', onKeyDown);
   };
 }

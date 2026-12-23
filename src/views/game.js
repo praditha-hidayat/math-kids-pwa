@@ -7,8 +7,15 @@ import {
   updateMatchBest,
   updateSpeedBest
 } from '../lib/storage.js';
+import { startBubblePopGame } from './games/bubblePop.js';
+import { startCakeShareGame } from './games/cakeShare.js';
+import { startMissingNumberGame } from './games/missingNumber.js';
+import { startMonsterBattleGame } from './games/monsterBattle.js';
+import { startSurvivalGame } from './games/survival.js';
+import { startTrueFalseGame } from './games/trueFalse.js';
 
 const SPEED_DURATION = 60; // seconds
+const GAME_LOCK_MSG = '🔒 Menu terkunci selama mini-game. Tekan ← Menu untuk keluar.';
 
 export function renderGameView(container, ctx) {
   let screen = 'menu'; // 'menu' | 'speed' | 'speedDone' | 'match' | 'matchDone'
@@ -34,6 +41,7 @@ export function renderGameView(container, ctx) {
   let matchIsNewBest = false;
   let wrongFlashIds = [];
   let matchTimeoutId = null;
+  let activeMiniCleanup = null;
 
   function clearTimers() {
     if (timerId) {
@@ -44,12 +52,18 @@ export function renderGameView(container, ctx) {
       clearTimeout(matchTimeoutId);
       matchTimeoutId = null;
     }
+    if (typeof activeMiniCleanup === 'function') {
+      activeMiniCleanup();
+      activeMiniCleanup = null;
+    }
   }
 
   /* ==================== Game Menu ==================== */
   function renderMenu() {
     clearTimers();
+    ctx.setNavLocked?.(false);
     const state = getState();
+    const bests = state.gameBests || {};
     const bestMovesText = state.matchBestMoves > 0 ? `${state.matchBestMoves} langkah` : 'Belum ada';
 
     container.innerHTML = `
@@ -93,6 +107,54 @@ export function renderGameView(container, ctx) {
           <span class="game-best">🏆 Terbaik: ${bestMovesText}</span>
           <button type="button" class="btn btn-mint btn-block" id="btn-start-match">Main Matching</button>
         </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">✅</div>
+          <h2>Benar / Salah Kilat</h2>
+          <p>Cek persamaan dalam 45 detik! Tap Benar atau Salah dan hindari angka jebakan.</p>
+          <span class="game-best">🏆 Rekor: ${bests.trueFalse || 0} benar</span>
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-tf">Main Benar/Salah</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">🧩</div>
+          <h2>Tebak Angka Hilang</h2>
+          <p>Lengkapi kotak kosong seperti 6 × ? = 42. Latih logika kali dan bagi dua arah!</p>
+          <span class="game-best">🏆 Rekor: ${bests.missing || 0}/10</span>
+          <button type="button" class="btn btn-amber btn-block" id="btn-start-missing">Main Angka Hilang</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">👾</div>
+          <h2>Lawan Bos 15 Inti</h2>
+          <p>Kalahkan monster dengan 8 jawaban benar sebelum 3 nyawamu habis! Bonus +5 ⭐.</p>
+          <span class="game-best">🏆 Menang: ${bests.monsterWins || 0} kali</span>
+          <button type="button" class="btn btn-mint btn-block" id="btn-start-boss">Main Lawan Bos</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">🎈</div>
+          <h2>Pecahkan Balon</h2>
+          <p>Pilih balon berisi jawaban yang tepat dari 10 soal ceria penuh warna!</p>
+          <span class="game-best">🏆 Rekor: ${bests.bubble || 0}/10</span>
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-bubble">Main Pecah Balon</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">❤️</div>
+          <h2>Tantangan 3 Nyawa</h2>
+          <p>Main santai tanpa timer! Jawab benar berturut-turut untuk cetak rekor tertinggi.</p>
+          <span class="game-best">🏆 Rekor: ${bests.survival || 0} beruntun</span>
+          <button type="button" class="btn btn-amber btn-block" id="btn-start-survival">Main 3 Nyawa</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-card-icon" aria-hidden="true">🍪</div>
+          <h2>Bagi Kue Adil</h2>
+          <p>Bagikan kue ke piring sama rata untuk memahami konsep pembagian dengan seru!</p>
+          <span class="game-best">🏆 Menang: ${bests.cakeWins || 0} kali</span>
+          <button type="button" class="btn btn-mint btn-block" id="btn-start-cake">Main Bagi Kue</button>
+        </article>
       </div>
     `;
 
@@ -112,12 +174,40 @@ export function renderGameView(container, ctx) {
     });
     container.querySelector('#btn-start-speed').addEventListener('click', startSpeedQuiz);
     container.querySelector('#btn-start-match').addEventListener('click', startMatching);
+
+    const miniRunners = {
+      '#btn-start-tf': startTrueFalseGame,
+      '#btn-start-missing': startMissingNumberGame,
+      '#btn-start-boss': startMonsterBattleGame,
+      '#btn-start-bubble': startBubblePopGame,
+      '#btn-start-survival': startSurvivalGame,
+      '#btn-start-cake': startCakeShareGame
+    };
+    Object.entries(miniRunners).forEach(([selector, runner]) => {
+      const btn = container.querySelector(selector);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        clearTimers();
+        screen = 'mini';
+        activeMiniCleanup = runner({
+          container,
+          ctx,
+          level: gameLevel,
+          category: gameCategory,
+          onExit: () => {
+            screen = 'menu';
+            renderMenu();
+          }
+        });
+      });
+    });
   }
 
   /* ==================== Speed Quiz ==================== */
   function startSpeedQuiz() {
     clearTimers();
     ctx.audio.tap();
+    ctx.setNavLocked?.(true, GAME_LOCK_MSG);
     timeLeft = SPEED_DURATION;
     speedScore = 0;
     speedWrong = 0;
@@ -256,6 +346,7 @@ export function renderGameView(container, ctx) {
   }
 
   function renderSpeedDone() {
+    ctx.setNavLocked?.(false);
     const state = getState();
     container.innerHTML = `
       <section class="card summary-card">
@@ -295,6 +386,7 @@ export function renderGameView(container, ctx) {
   function startMatching() {
     clearTimers();
     ctx.audio.tap();
+    ctx.setNavLocked?.(true, GAME_LOCK_MSG);
     deck = generateMatchingDeck({ category: gameCategory, level: gameLevel, pairCount: 6 });
     firstPick = null;
     matchedIds = new Set();
@@ -430,6 +522,7 @@ export function renderGameView(container, ctx) {
   }
 
   function renderMatchingDone() {
+    ctx.setNavLocked?.(false);
     const state = getState();
     container.innerHTML = `
       <section class="card summary-card">
@@ -468,6 +561,7 @@ export function renderGameView(container, ctx) {
   renderMenu();
 
   return () => {
+    ctx.setNavLocked?.(false);
     clearTimers();
   };
 }
