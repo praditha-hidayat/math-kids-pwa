@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0EA5E9">
+  <meta name="description" content="Aplikasi belajar perkalian dan pembagian seru untuk anak kelas 3 SD menggunakan metode 15 Perkalian Inti. Berjalan offline!">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KaliBagi 15">
+
+  <title>Bintang Kali Bagi — 15 Perkalian Inti</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <link rel="stylesheet" href="./styles/theme.css">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a href="#home" class="brand" id="brand-link" aria-label="Kembali ke Beranda">
+        <img src="./icons/icon.svg" alt="Ikon Bintang Kali Bagi" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-name">KaliBagi 15</span>
+          <span class="brand-sub">Kelas 3 SD</span>
+        </div>
+      </a>
+
+      <div class="topbar-stats">
+        <div class="stat-pill stat-stars" title="Total Bintang" aria-label="Total bintang">
+          <span class="stat-icon" aria-hidden="true">⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <div class="stat-pill stat-streak" title="Streak Terbaik" aria-label="Streak saat ini">
+          <span class="stat-icon" aria-hidden="true">🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-sound-toggle" aria-label="Matikan suara" title="Suara">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="install-banner" class="install-banner hidden" role="region" aria-label="Pasang aplikasi">
+      <div class="install-banner-text">
+        <strong>Pasang di Layar Utama!</strong>
+        <span>Bisa main kapan saja meski tanpa internet.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" class="btn btn-amber btn-sm" id="btn-install-app">Pasang</button>
+        <button type="button" class="btn-dismiss" id="btn-install-close" aria-label="Tutup banner">✕</button>
+      </div>
+    </div>
+
+    <main id="app-view" class="app-main" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button type="button" class="nav-item" data-route="home" id="nav-home">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">Beranda</span>
+      </button>
+      <button type="button" class="nav-item" data-route="guide" id="nav-guide">
+        <span class="nav-icon" aria-hidden="true">📘</span>
+        <span class="nav-label">Panduan</span>
+      </button>
+      <button type="button" class="nav-item" data-route="quiz" id="nav-quiz">
+        <span class="nav-icon" aria-hidden="true">✏️</span>
+        <span class="nav-label">Latihan</span>
+      </button>
+      <button type="button" class="nav-item" data-route="game" id="nav-game">
+        <span class="nav-icon" aria-hidden="true">🎮</span>
+        <span class="nav-label">Game</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

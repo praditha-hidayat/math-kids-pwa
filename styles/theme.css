@@ -1,0 +1,82 @@
+:root {
+  /* Palette: Sunlit Sky, Tactile Amber, Fresh Mint, Berry Coral */
+  --bg-page: #f2f9ff;
+  --bg-surface: #ffffff;
+  --bg-soft: #eef6ff;
+  --bg-warm: #fff8e7;
+
+  --ink-900: #132238;
+  --ink-700: #334e68;
+  --ink-500: #627d98;
+  --ink-300: #9fb3c8;
+
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --sky-700: #0369a1;
+  --sky-100: #e0f2fe;
+  --sky-200: #bae6fd;
+
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+
+  --orange-500: #ff7a18;
+  --orange-600: #e05d00;
+  --orange-100: #ffedd5;
+
+  --mint-400: #34d399;
+  --mint-500: #10b981;
+  --mint-600: #059669;
+  --mint-700: #047857;
+  --mint-100: #d1fae5;
+  --mint-200: #a7f3d0;
+
+  --berry-400: #fb7185;
+  --berry-500: #f43f5e;
+  --berry-600: #e11d48;
+  --berry-100: #ffe4e6;
+  --berry-200: #fecdd3;
+
+  --teal-500: #14b8a6;
+  --teal-600: #0d9488;
+  --teal-100: #ccfbf1;
+
+  --line-soft: #d9e7f5;
+  --line-strong: #bfd4ea;
+
+  /* Typography — offline-safe rounded system stack */
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --font-body: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shadows — tactile toy-block depth */
+  --shadow-card: 0 6px 0 rgba(19, 34, 56, 0.06), 0 12px 24px rgba(19, 34, 56, 0.07);
+  --shadow-card-sm: 0 4px 0 rgba(19, 34, 56, 0.06), 0 6px 14px rgba(19, 34, 56, 0.05);
+  --shadow-nav: 0 -6px 24px rgba(19, 34, 56, 0.08);
+
+  /* Layout sizes */
+  --max-width: 900px;
+  --topbar-height: 68px;
+  --bottom-nav-height: 76px;
+
+  /* Transitions */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
