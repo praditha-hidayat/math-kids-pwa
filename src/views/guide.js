@@ -94,11 +94,17 @@ function renderFactDetailHTML(a, b) {
 }
 
 export function renderGuideView(container, ctx) {
-  let activeTab = 'table'; // 'table' | 'core' | 'tricks' | 'triangle'
+  let activeTab = 'table'; // 'table' | 'core' | 'tricks' | 'triangle' | 'lab'
   let tableFilter = 'all'; // 'all' | 'core' | 'nine' | 'easy'
   let selectedA = 6;
   let selectedB = 7;
   let fingerN = 4;
+  let labA = 7;
+  let labB = 8;
+  let labSplit = 5;
+  let nlOp = 'mul'; // 'mul' | 'div'
+  let nlCount = 4;
+  let nlStep = 6;
 
   function render() {
     container.innerHTML = `
@@ -112,6 +118,7 @@ export function renderGuideView(container, ctx) {
         <button type="button" class="tab-btn ${activeTab === 'core' ? 'active' : ''}" data-tab="core" role="tab">15 Inti</button>
         <button type="button" class="tab-btn ${activeTab === 'tricks' ? 'active' : ''}" data-tab="tricks" role="tab">Kartu Trik</button>
         <button type="button" class="tab-btn ${activeTab === 'triangle' ? 'active' : ''}" data-tab="triangle" role="tab">Segitiga Fakta</button>
+        <button type="button" class="tab-btn ${activeTab === 'lab' ? 'active' : ''}" data-tab="lab" role="tab">🧪 Lab Hitung</button>
       </div>
 
       <div id="guide-body"></div>
@@ -129,7 +136,8 @@ export function renderGuideView(container, ctx) {
     if (activeTab === 'table') renderTableTab(body);
     else if (activeTab === 'core') renderCoreTab(body);
     else if (activeTab === 'tricks') renderTricksTab(body);
-    else renderTriangleTab(body);
+    else if (activeTab === 'triangle') renderTriangleTab(body);
+    else renderLabTab(body);
   }
 
   function renderTableTab(body) {
@@ -361,6 +369,198 @@ export function renderGuideView(container, ctx) {
         selectedA = Number(btn.dataset.triA);
         selectedB = Number(btn.dataset.triB);
         renderTriangleTab(body);
+      });
+    });
+  }
+
+  function renderLabTab(body) {
+    if (labSplit >= labA) labSplit = Math.max(1, labA - 1);
+    const topPart = labSplit * labB;
+    const bottomRows = labA - labSplit;
+    const bottomPart = bottomRows * labB;
+    const total = labA * labB;
+
+    const areaRowsHTML = [];
+    for (let r = 0; r < labA; r++) {
+      const isTop = r < labSplit;
+      const cells = [];
+      for (let c = 0; c < labB; c++) {
+        cells.push(`<span class="area-cell ${isTop ? 'is-top' : 'is-bottom'}"></span>`);
+      }
+      areaRowsHTML.push(`<div class="area-row">${cells.join('')}</div>`);
+    }
+
+    const nlTotal = nlCount * nlStep;
+    const nlNodes = [];
+    if (nlOp === 'mul') {
+      for (let i = 0; i <= nlCount; i++) nlNodes.push(i * nlStep);
+    } else {
+      for (let i = nlCount; i >= 0; i--) nlNodes.push(i * nlStep);
+    }
+
+    const nlHTML = nlNodes
+      .map((val, idx) => {
+        const isLast = idx === nlNodes.length - 1;
+        const jump = !isLast
+          ? `<span class="nl-jump">${nlOp === 'mul' ? `+${nlStep}` : `−${nlStep}`} →</span>`
+          : '';
+        return `<span class="nl-node ${val === 0 && nlOp === 'div' ? 'is-zero' : isLast && nlOp === 'mul' ? 'is-zero' : ''}">${val}</span>${jump}`;
+      })
+      .join('');
+
+    body.innerHTML = `
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 class="section-title">🧱 Pecah Kotak Perkalian (Area Model)</h2>
+        <p class="section-subtitle">Jika lupa perkalian besar, pecah barisnya menjadi dua bagian yang lebih mudah!</p>
+
+        <div class="lab-controls">
+          <div class="lab-control-group">
+            <span class="setup-label">Baris (A): <strong>${labA}</strong></span>
+            <div class="filter-row" style="margin-bottom:0;">
+              ${[3, 4, 5, 6, 7, 8, 9]
+                .map(
+                  (n) =>
+                    `<button type="button" class="chip-btn ${labA === n ? 'active' : ''}" data-lab-a="${n}">${n}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="setup-label">Kolom (B): <strong>${labB}</strong></span>
+            <div class="filter-row" style="margin-bottom:0;">
+              ${[3, 4, 5, 6, 7, 8, 9]
+                .map(
+                  (n) =>
+                    `<button type="button" class="chip-btn ${labB === n ? 'active' : ''}" data-lab-b="${n}">${n}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="setup-label">Pecah ${labA} menjadi: <strong>${labSplit} + ${bottomRows}</strong></span>
+            <div class="filter-row" style="margin-bottom:0;">
+              ${Array.from({ length: labA - 1 }, (_, i) => i + 1)
+                .map(
+                  (s) =>
+                    `<button type="button" class="chip-btn ${labSplit === s ? 'active' : ''}" data-lab-split="${s}">${s}+${labA - s}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="area-model-stage">
+          <div class="area-grid" aria-label="Kotak ${labA} kali ${labB} dipecah menjadi ${labSplit} dan ${bottomRows}">
+            ${areaRowsHTML.join('')}
+          </div>
+          <div class="area-eq-summary">
+            <div class="area-parts">
+              <span class="badge badge-sky">Biru: ${labSplit} × ${labB} = ${topPart}</span>
+              <span class="badge badge-mint">Hijau: ${bottomRows} × ${labB} = ${bottomPart}</span>
+            </div>
+            <div class="area-total-pill">
+              ${labA} × ${labB} = ${topPart} + ${bottomPart} = <strong>${total}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">📏 Garis Bilangan Lompat</h2>
+        <p class="section-subtitle">Lihat perkalian sebagai lompatan maju dan pembagian sebagai lompatan mundur sampai 0!</p>
+
+        <div class="filter-row" style="margin-top:10px;">
+          <button type="button" class="chip-btn ${nlOp === 'mul' ? 'active' : ''}" data-nl-op="mul">✖️ Perkalian (Maju)</button>
+          <button type="button" class="chip-btn ${nlOp === 'div' ? 'active' : ''}" data-nl-op="div">➗ Pembagian (Mundur)</button>
+        </div>
+
+        <div class="lab-controls">
+          <div class="lab-control-group">
+            <span class="setup-label">Banyak Lompatan: <strong>${nlCount}×</strong></span>
+            <div class="filter-row" style="margin-bottom:0;">
+              ${[2, 3, 4, 5, 6, 7, 8]
+                .map(
+                  (n) =>
+                    `<button type="button" class="chip-btn ${nlCount === n ? 'active' : ''}" data-nl-count="${n}">${n}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="setup-label">Jarak tiap lompatan: <strong>${nlStep}</strong></span>
+            <div class="filter-row" style="margin-bottom:0;">
+              ${[2, 3, 4, 5, 6, 7, 8, 9]
+                .map(
+                  (n) =>
+                    `<button type="button" class="chip-btn ${nlStep === n ? 'active' : ''}" data-nl-step="${n}">${n}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="scaffold-box" style="margin-top:12px;">
+          <div class="number-line-wrap">${nlHTML}</div>
+          <div class="repeated-add-pill">
+            ${
+              nlOp === 'mul'
+                ? `${nlCount} × ${nlStep} = <strong>${nlTotal}</strong> (${nlCount} kali lompat +${nlStep})`
+                : `${nlTotal} ÷ ${nlStep} = <strong>${nlCount}</strong> (${nlCount} kali lompat −${nlStep} sampai 0)`
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-lab-a]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        labA = Number(btn.dataset.labA);
+        if (labSplit >= labA) labSplit = Math.max(1, labA - 1);
+        renderLabTab(body);
+      });
+    });
+
+    body.querySelectorAll('[data-lab-b]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        labB = Number(btn.dataset.labB);
+        renderLabTab(body);
+      });
+    });
+
+    body.querySelectorAll('[data-lab-split]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        labSplit = Number(btn.dataset.labSplit);
+        renderLabTab(body);
+      });
+    });
+
+    body.querySelectorAll('[data-nl-op]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        nlOp = btn.dataset.nlOp;
+        renderLabTab(body);
+      });
+    });
+
+    body.querySelectorAll('[data-nl-count]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        nlCount = Number(btn.dataset.nlCount);
+        renderLabTab(body);
+      });
+    });
+
+    body.querySelectorAll('[data-nl-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        nlStep = Number(btn.dataset.nlStep);
+        renderLabTab(body);
       });
     });
   }

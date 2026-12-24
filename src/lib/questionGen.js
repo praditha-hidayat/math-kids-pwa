@@ -139,10 +139,92 @@ export function generateQuestion({ category = 'mixed', level = 'core', lastKey =
 }
 
 export function generateSession(opts, count = 10) {
+  if (opts?.category === 'warmup') {
+    return generateWarmupSession(count);
+  }
+  const questions = [];
+  let lastKey = null;
+  const baseLevel = opts?.level || 'easy';
+
+  for (let i = 0; i < count; i++) {
+    let stepLevel = baseLevel;
+    // Kurikulum bertahap untuk mode campuran: mudah (1,2,5,10) -> trik 9 -> 15 inti (3,4,6,7,8)
+    if (baseLevel === 'mixed') {
+      const ratio = i / Math.max(1, count);
+      if (ratio < 0.3) stepLevel = 'easy';
+      else if (ratio < 0.5) stepLevel = 'nine';
+      else stepLevel = 'core';
+    }
+    const q = generateQuestion({ ...opts, level: stepLevel, lastKey });
+    questions.push(q);
+    lastKey = q.factKey;
+  }
+  return questions;
+}
+
+/**
+ * Generator soal Pemanasan (+ & -) sebagai fondasi perkalian & pembagian.
+ */
+export function generateWarmupQuestion(kind = 'double', lastKey = null) {
+  let a = 0;
+  let b = 0;
+  let op = 'add';
+  let label = 'Pemanasan • Ganda';
+  let badgeClass = 'badge-sky';
+
+  for (let tries = 0; tries < 10; tries++) {
+    if (kind === 'double') {
+      a = randInt(4, 16);
+      b = a;
+      op = 'add';
+      label = 'Pemanasan • Ganda (×2)';
+      badgeClass = 'badge-sky';
+    } else if (kind === 'bridge') {
+      const bases = [16, 18, 24, 27, 28, 32, 35, 36, 42, 45, 48, 54, 56];
+      a = bases[randInt(0, bases.length - 1)];
+      b = randInt(4, 9);
+      op = 'add';
+      label = 'Pemanasan • Tambah Lompat';
+      badgeClass = 'badge-mint';
+    } else {
+      const tens = randInt(2, 9);
+      a = tens * 10;
+      b = tens;
+      op = 'sub';
+      label = 'Pemanasan • Kurang Puluhan';
+      badgeClass = 'badge-amber';
+    }
+    if (`${op}:${a}:${b}` !== lastKey) break;
+  }
+
+  const answer = op === 'add' ? a + b : a - b;
+  const symbol = op === 'add' ? '+' : '−';
+
+  return {
+    op,
+    warmupKind: kind,
+    a,
+    b,
+    factorA: a,
+    factorB: b,
+    product: answer,
+    answer,
+    prompt: `${a} ${symbol} ${b} = ?`,
+    shortPrompt: `${a} ${symbol} ${b}`,
+    factKey: `${op}:${a}:${b}`,
+    categoryLabel: label,
+    badgeClass,
+    choices: buildChoices(answer, 'div', a, b)
+  };
+}
+
+export function generateWarmupSession(count = 10) {
+  const kinds = ['double', 'double', 'double', 'bridge', 'bridge', 'bridge', 'sub10', 'sub10', 'double', 'sub10'];
   const questions = [];
   let lastKey = null;
   for (let i = 0; i < count; i++) {
-    const q = generateQuestion({ ...opts, lastKey });
+    const kind = kinds[i % kinds.length];
+    const q = generateWarmupQuestion(kind, lastKey);
     questions.push(q);
     lastKey = q.factKey;
   }

@@ -27,7 +27,12 @@ const DEFAULT_GAME_BESTS = {
   monsterWins: 0,
   bubble: 0,
   survival: 0,
-  cakeWins: 0
+  cakeWins: 0,
+  schulteBestMs: 0,
+  stroop: 0,
+  goNoGo: 0,
+  memorySeq: 0,
+  dualTap: 0
 };
 
 const DEFAULT_STATE = {
@@ -425,6 +430,9 @@ export function updateGameBest(key, value = 1, mode = 'max') {
   if (mode === 'inc') {
     s.gameBests[key] = prev + value;
     isNewBest = true;
+  } else if (mode === 'min') {
+    isNewBest = value > 0 && (prev === 0 || value < prev);
+    if (isNewBest) s.gameBests[key] = value;
   } else {
     isNewBest = value > prev;
     if (isNewBest) s.gameBests[key] = value;

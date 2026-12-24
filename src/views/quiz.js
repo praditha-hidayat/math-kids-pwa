@@ -1,13 +1,24 @@
-import { buildHint, pickPraise, renderDotVisualHTML } from '../data/hints.js';
+import {
+  buildHint,
+  pickPraise,
+  renderFactFamilyCardHTML,
+  renderScaffoldHintHTML
+} from '../data/hints.js';
 import { generateSession } from '../lib/questionGen.js';
-import { getParentSettings, getTodayReport, recordAnswer, recordSessionCompleted } from '../lib/storage.js';
+import {
+  addStars,
+  getParentSettings,
+  getTodayReport,
+  recordAnswer,
+  recordSessionCompleted
+} from '../lib/storage.js';
 
 const TOTAL_QUESTIONS = 10;
 
 export function renderQuizView(container, ctx, initialParams = {}) {
   let mode = initialParams.mode || 'mc'; // 'mc' | 'numpad'
   let category = initialParams.category || 'mixed'; // 'mul' | 'div' | 'mixed'
-  let level = initialParams.level || 'core'; // 'easy' | 'nine' | 'core' | 'mixed'
+  let level = initialParams.level || 'easy'; // 'easy' | 'nine' | 'core' | 'mixed'
 
   let phase = 'setup'; // 'setup' | 'playing' | 'summary'
   let questions = [];
@@ -15,6 +26,8 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   let score = 0;
   let sessionStars = 0;
   let answered = false;
+  let showHint = false;
+  let divHintMode = 'share'; // 'share' | 'line'
   let typedValue = '';
   let lastFeedback = null;
   let lastSelectedChoice = null;
@@ -47,6 +60,8 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     score = 0;
     sessionStars = 0;
     answered = false;
+    showHint = false;
+    divHintMode = 'share';
     typedValue = '';
     lastFeedback = null;
     lastSelectedChoice = null;
@@ -61,13 +76,29 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     answered = true;
     lastSelectedChoice = numericValue;
 
-    const { earnedStars, streakBonus, justMetDailyTarget } = recordAnswer({
-      key: q.factKey,
-      isCorrect,
-      starBonus: 1,
-      level
-    });
-    ctx.updateHud(isCorrect);
+    const isWarmup = q.op === 'add' || q.op === 'sub';
+    let earnedStars = 0;
+    let streakBonus = false;
+    let justMetDailyTarget = false;
+
+    if (isWarmup) {
+      if (isCorrect) {
+        addStars(1);
+        earnedStars = 1;
+      }
+      ctx.updateHud(isCorrect);
+    } else {
+      const res = recordAnswer({
+        key: q.factKey,
+        isCorrect,
+        starBonus: 1,
+        level
+      });
+      earnedStars = res.earnedStars;
+      streakBonus = res.streakBonus;
+      justMetDailyTarget = res.justMetDailyTarget;
+      ctx.updateHud(isCorrect);
+    }
 
     if (isCorrect) {
       score += 1;
@@ -90,7 +121,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
       const hint = buildHint(q);
       lastFeedback = {
         ok: false,
-        title: `Belum tepat, jawaban yang benar adalah ${q.answer}.`,
+        title: `Tidak apa-apa! Jawaban yang tepat adalah ${q.answer}. Yuk lihat caranya:`,
         hint
       };
     }
@@ -151,6 +182,8 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     } else {
       index += 1;
       answered = false;
+      showHint = false;
+      divHintMode = 'share';
       typedValue = '';
       lastFeedback = null;
       lastSelectedChoice = null;
@@ -173,7 +206,8 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     const cats = [
       { id: 'mul', emoji: '✖️', label: 'Perkalian', sub: 'Hitung a × b' },
       { id: 'div', emoji: '➗', label: 'Pembagian', sub: 'Kebalikan perkalian' },
-      { id: 'mixed', emoji: '🔀', label: 'Campuran', sub: 'Kali & bagi bergantian' }
+      { id: 'mixed', emoji: '🔀', label: 'Campuran', sub: 'Kali & bagi bergantian' },
+      { id: 'warmup', emoji: '🔥', label: 'Pemanasan (+ & −)', sub: 'Ganda & lompat puluhan' }
     ];
     const levels = [
       { id: 'easy', emoji: '🌱', label: 'Mudah', sub: 'Trik 1, 2, 5, 10' },
@@ -185,7 +219,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     container.innerHTML = `
       <header class="page-header">
         <h1>✏️ Latihan Soal</h1>
-        <p>Atur cara bermainmu, lalu selesaikan ${TOTAL_QUESTIONS} soal seru!</p>
+        <p>Main santai tanpa timer! Pahami caranya, lalu selesaikan ${TOTAL_QUESTIONS} soal seru.</p>
       </header>
 
       <div class="card">
@@ -225,7 +259,10 @@ export function renderQuizView(container, ctx, initialParams = {}) {
 
         <div class="setup-group">
           <span class="setup-label">3. Level</span>
-          <div class="option-grid">
+          ${
+            category === 'warmup'
+              ? '<div class="smart-tip-box"><div class="smart-tip-title">🔥 Mode Pemanasan Aktif</div><p class="smart-tip-desc">Berisi penjumlahan ganda, tambah lompat, dan pengurangan puluhan sebagai fondasi perkalian.</p></div>'
+              : `<div class="option-grid">
             ${levels
               .map(
                 (l) => `
@@ -237,7 +274,8 @@ export function renderQuizView(container, ctx, initialParams = {}) {
             `
               )
               .join('')}
-          </div>
+          </div>`
+          }
         </div>
 
         <button type="button" class="btn btn-amber btn-lg btn-block" id="btn-start-quiz">🚀 Mulai Latihan (${TOTAL_QUESTIONS} Soal)</button>
@@ -322,6 +360,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
           <div class="feedback-box ok" role="status">
             <div class="feedback-title">${lastFeedback.title}</div>
             <p class="feedback-hint">${lastFeedback.text}</p>
+            ${q.op === 'mul' || q.op === 'div' ? renderFactFamilyCardHTML(q) : ''}
             <div class="feedback-actions">
               <button type="button" class="btn btn-mint" id="btn-next-q">
                 ${index + 1 >= questions.length ? 'Lihat Hasil 🏆' : 'Soal Berikutnya →'}
@@ -334,7 +373,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
           <div class="feedback-box nope" role="status">
             <div class="feedback-title">${lastFeedback.title}</div>
             <p class="feedback-hint"><strong>${lastFeedback.hint.title}:</strong> ${lastFeedback.hint.text}</p>
-            ${renderDotVisualHTML(lastFeedback.hint)}
+            ${renderScaffoldHintHTML(q, { divMode: divHintMode, revealAnswer: true })}
             <div class="feedback-actions">
               <button type="button" class="btn btn-amber" id="btn-next-q">
                 ${index + 1 >= questions.length ? 'Lihat Hasil 🏆' : 'Lanjut →'}
@@ -345,11 +384,22 @@ export function renderQuizView(container, ctx, initialParams = {}) {
       }
     }
 
+    const scaffoldBtnHTML = !answered
+      ? `
+        <div class="hint-toggle-row">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-toggle-hint">
+            ${showHint ? '🙈 Tutup Bantuan' : '💡 Bantuan / Cara Hitung'}
+          </button>
+        </div>
+        ${showHint ? renderScaffoldHintHTML(q, { divMode: divHintMode, revealAnswer: false }) : ''}
+      `
+      : '';
+
     container.innerHTML = `
       <div class="quiz-hud">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-quiz-back">← Pengaturan</button>
         <span class="badge badge-sky tabular">Soal ${index + 1} / ${questions.length}</span>
-        <span class="badge badge-mint tabular">✓ ${score}</span>
+        <span class="badge badge-mint tabular">✓ ${score} • 🌱 Santai</span>
       </div>
       <div class="progress-track progress-track-light" style="margin-bottom: 14px;">
         <div class="progress-fill progress-fill-sky" style="width: ${progressPct}%"></div>
@@ -362,6 +412,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
         <h1 class="question-prompt ${q.op === 'div' ? 'op-div' : ''} ${answered && !lastFeedback?.ok ? 'shake' : ''}">
           ${q.prompt}
         </h1>
+        ${scaffoldBtnHTML}
         ${answerAreaHTML}
         ${feedbackHTML}
       </section>
@@ -371,6 +422,23 @@ export function renderQuizView(container, ctx, initialParams = {}) {
       ctx.audio.tap();
       phase = 'setup';
       render();
+    });
+
+    const toggleHintBtn = container.querySelector('#btn-toggle-hint');
+    if (toggleHintBtn) {
+      toggleHintBtn.addEventListener('click', () => {
+        ctx.audio.tap();
+        showHint = !showHint;
+        render();
+      });
+    }
+
+    container.querySelectorAll('[data-div-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctx.audio.tap();
+        divHintMode = btn.dataset.divMode;
+        render();
+      });
     });
 
     if (mode === 'mc') {
