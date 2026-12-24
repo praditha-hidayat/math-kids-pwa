@@ -213,7 +213,12 @@ export function renderGameView(container, ctx) {
       <div class="realm-grid">
         <button type="button" class="realm-card realm-math" id="btn-realm-math">
           <div class="realm-badge">8 Game</div>
-          <div class="realm-icon" aria-hidden="true">✖️</div>
+          <div class="realm-icon realm-icon-ops" aria-hidden="true">
+            <span class="op-tile op-mul">×</span>
+            <span class="op-tile op-div">÷</span>
+            <span class="op-tile op-add">+</span>
+            <span class="op-tile op-sub">−</span>
+          </div>
           <h2>Dunia Matematika</h2>
           <p>Latih kecepatan perkalian, pembagian, dan 15 perkalian inti lewat 8 game seru.</p>
           <span class="realm-meta">🏆 Rekor Speed Quiz: ${state.speedBestScore} benar</span>
@@ -223,10 +228,10 @@ export function renderGameView(container, ctx) {
         <button type="button" class="realm-card realm-brain" id="btn-realm-brain">
           <div class="realm-badge">5 Game Baru</div>
           <div class="realm-icon" aria-hidden="true">🧠</div>
-          <h2>Gym Fokus Otak</h2>
+          <h2>Game Fokus Otak</h2>
           <p>Latih fokus mata, kontrol diri, daya ingat, dan koordinasi dua tangan sebelum belajar!</p>
           <span class="realm-meta">⏱️ Rekor Schulte: ${schulteSec}</span>
-          <span class="btn btn-mint btn-block">Masuk Gym Fokus Otak →</span>
+          <span class="btn btn-mint btn-block">Masuk Game Fokus Otak →</span>
         </button>
       </div>
     `;
@@ -252,11 +257,11 @@ export function renderGameView(container, ctx) {
     container.innerHTML = `
       <div class="realm-topbar">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-back-realms">← Pilih Kategori</button>
-        <span class="badge badge-sky">✖️ Dunia Matematika</span>
+        <span class="badge badge-sky">🧮 Dunia Matematika</span>
       </div>
 
       <header class="page-header">
-        <h1>✖️ Game Matematika</h1>
+        <h1>🧮 Game Matematika</h1>
         <p>Belajar perkalian &amp; pembagian sambil main dan kumpulkan bintang!</p>
       </header>
 
@@ -396,11 +401,11 @@ export function renderGameView(container, ctx) {
     container.innerHTML = `
       <div class="realm-topbar">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-back-realms">← Pilih Kategori</button>
-        <span class="badge badge-mint">🧠 Gym Fokus Otak</span>
+        <span class="badge badge-mint">🧠 Game Fokus Otak</span>
       </div>
 
       <header class="page-header">
-        <h1>🧠 Gym Fokus Otak</h1>
+        <h1>🧠 Game Fokus Otak</h1>
         <p>Latihan singkat untuk mengaktifkan fokus, memori, dan kontrol diri anak!</p>
       </header>
 

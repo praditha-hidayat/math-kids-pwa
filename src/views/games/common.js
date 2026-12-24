@@ -1,3 +1,5 @@
+import { shareAchievementToWAStatus } from '../../lib/shareCard.js';
+
 /**
  * Shared summary card renderer for mini-games.
  */
@@ -28,12 +30,22 @@ export function renderGameSummary(container, {
           .join('')}
       </div>
       <div class="summary-actions">
+        <button type="button" class="btn btn-mint btn-lg" id="btn-mini-share-wa">📲 Bagikan ke Status WA</button>
         <button type="button" class="btn btn-amber btn-lg" id="btn-mini-again">${againLabel}</button>
         <button type="button" class="btn btn-ghost btn-lg" id="btn-mini-menu">🎮 Pilih Game</button>
       </div>
     </section>
   `;
 
+  container.querySelector('#btn-mini-share-wa').addEventListener('click', () => {
+    shareAchievementToWAStatus({
+      badgeEmoji: emoji,
+      modeLabel: '🎮 Arena Mini-Game',
+      title,
+      subtitle,
+      metrics
+    });
+  });
   container.querySelector('#btn-mini-again').addEventListener('click', onAgain);
   container.querySelector('#btn-mini-menu').addEventListener('click', onMenu);
 }

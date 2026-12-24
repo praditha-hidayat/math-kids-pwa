@@ -35,6 +35,12 @@ const DEFAULT_GAME_BESTS = {
   dualTap: 0
 };
 
+const DEFAULT_ADVENTURE = {
+  unlockedStage: 1,
+  starsByStage: {},
+  bonusesFound: {}
+};
+
 const DEFAULT_STATE = {
   stars: 0,
   streak: 0,
@@ -44,6 +50,7 @@ const DEFAULT_STATE = {
   speedBestScore: 0,
   matchBestMoves: 0,
   gameBests: { ...DEFAULT_GAME_BESTS },
+  adventure: { ...DEFAULT_ADVENTURE },
   soundEnabled: true,
   mastery: {},
   dailyHistory: {},
@@ -141,6 +148,17 @@ function readRaw() {
       gameBests: {
         ...DEFAULT_GAME_BESTS,
         ...(parsed.gameBests && typeof parsed.gameBests === 'object' ? parsed.gameBests : {})
+      },
+      adventure: {
+        unlockedStage: Number(parsed.adventure?.unlockedStage) || 1,
+        starsByStage:
+          parsed.adventure?.starsByStage && typeof parsed.adventure.starsByStage === 'object'
+            ? parsed.adventure.starsByStage
+            : {},
+        bonusesFound:
+          parsed.adventure?.bonusesFound && typeof parsed.adventure.bonusesFound === 'object'
+            ? parsed.adventure.bonusesFound
+            : {}
       },
       parentSettings: {
         ...DEFAULT_PARENT_SETTINGS,
@@ -308,7 +326,7 @@ export function buildWhatsAppReportMessage(report = getTodayReport()) {
   const nameText = ps.childName.trim() ? ps.childName.trim() : 'Anak';
   const statusLine = report.targetMet
     ? `✅ TARGET TERCAPAI! (Boleh dapat bonus +${ps.bonusMinutes} menit di Family Link)`
-    : `⏳ Target belum tercapai (${report.qualifyingCorrect}/${ps.targetCorrect} benar, akurasi ${report.qualifyingAccuracy}%/${ps.targetAccuracy}%)`;
+    : `⏳ Target belum tercapai (Benar: ${report.qualifyingCorrect}/${ps.targetCorrect}, Akurasi: ${report.qualifyingAccuracy}% dari min. ${ps.targetAccuracy}%)`;
 
   const lines = [
     `*Laporan Harian KaliBagi 15* 📊`,
@@ -316,6 +334,7 @@ export function buildWhatsAppReportMessage(report = getTodayReport()) {
     `Tanggal: ${report.dateLabel} (${report.dateKey})`,
     ``,
     `Status: ${statusLine}`,
+    `• Target mengerjakan soal: ${ps.targetCorrect} soal benar (min. akurasi ${ps.targetAccuracy}%)`,
     `• Soal syarat (${report.minLevelOption.short}): ${report.qualifyingCorrect}/${report.qualifyingAnswered} benar (${report.qualifyingAccuracy}%)`,
     `• Total semua level hari ini: ${report.correct}/${report.answered} benar (${report.accuracy}%)`,
     `• Bintang hari ini: ⭐ +${report.stars} (Total: ${s.stars})`,
@@ -464,6 +483,33 @@ export function isFactMastered(a, b) {
   return (s.mastery[factKey(a, b)] || 0) >= 2;
 }
 
+export function getAdventureProgress() {
+  return readRaw().adventure;
+}
+
+export function completeAdventureStage({ stageId, starsEarned = 0, bonusFound = false }) {
+  const s = readRaw();
+  const prevStars = s.adventure.starsByStage[stageId] || 0;
+  if (starsEarned > prevStars) {
+    s.adventure.starsByStage[stageId] = starsEarned;
+  }
+  if (starsEarned > 0 && stageId >= s.adventure.unlockedStage) {
+    s.adventure.unlockedStage = stageId + 1;
+  }
+  let bonusStarsAdded = 0;
+  if (bonusFound && !s.adventure.bonusesFound[stageId]) {
+    s.adventure.bonusesFound[stageId] = true;
+    bonusStarsAdded = 5;
+    s.stars += bonusStarsAdded;
+    const todayKey = getLocalDateKey();
+    const day = normalizeDay(s.dailyHistory[todayKey]);
+    day.stars += bonusStarsAdded;
+    s.dailyHistory[todayKey] = day;
+  }
+  writeRaw(s);
+  return { adventure: s.adventure, bonusStarsAdded };
+}
+
 export function resetProgress({ keepSettings = true } = {}) {
   const current = readRaw();
   const fresh = {
@@ -471,6 +517,7 @@ export function resetProgress({ keepSettings = true } = {}) {
     mastery: {},
     dailyHistory: {},
     gameBests: { ...DEFAULT_GAME_BESTS },
+    adventure: { unlockedStage: 1, starsByStage: {}, bonusesFound: {} },
     soundEnabled: current.soundEnabled,
     parentSettings: keepSettings
       ? { ...current.parentSettings }

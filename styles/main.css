@@ -2856,7 +2856,7 @@ p {
 .hint-toggle-row {
   display: flex;
   justify-content: center;
-  margin-bottom: 12px;
+  margin: 20px 0 12px;
 }
 
 .scaffold-panel {
@@ -3266,4 +3266,377 @@ p {
     height: 40px;
     font-size: 0.96rem;
   }
+}
+
+
+/* =========================================================
+   Dunia Matematika 2x2 Operator Grid Icon
+   ========================================================= */
+.realm-icon-ops {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #e0f2fe 0%, #dbeafe 100%);
+  border: 2px solid rgba(37, 99, 235, 0.28);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+}
+
+.op-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+  background: #ffffff;
+}
+
+.op-mul { color: #0284c7; }
+.op-div { color: #059669; }
+.op-add { color: #d97706; }
+.op-sub { color: #e11d48; }
+
+/* =========================================================
+   Mode Adventure Map & Gameplay
+   ========================================================= */
+.adv-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.adv-stat strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--ink-900);
+}
+
+.adv-stat span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.adv-treasure-board {
+  position: relative;
+  border-radius: 26px;
+  padding: 22px 16px 26px;
+  background: linear-gradient(180deg, #fef8e7 0%, #f9ecc9 100%);
+  border: 3px solid #e2c78c;
+  box-shadow: 0 12px 28px rgba(146, 108, 46, 0.14), inset 0 0 0 4px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+}
+
+.adv-map-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.adv-map {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+.adv-node-row {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adv-node-row.is-left {
+  flex-direction: row;
+}
+
+.adv-node-row.is-right {
+  flex-direction: row-reverse;
+}
+
+.adv-row-scenery {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.adv-scenery-svg {
+  width: min(100%, 190px);
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 560px) {
+  .adv-row-scenery {
+    display: none;
+  }
+}
+
+.adv-node-card {
+  width: min(100%, 400px);
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 2px solid var(--line-soft);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adv-node-card.is-unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(19, 34, 56, 0.12);
+}
+
+.adv-node-card.is-locked {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: #f8fafc;
+}
+
+.adv-node-card.accent-sky { border-color: rgba(14, 165, 233, 0.35); }
+.adv-node-card.accent-mint { border-color: rgba(16, 185, 129, 0.35); }
+.adv-node-card.accent-amber { border-color: rgba(245, 158, 11, 0.35); }
+.adv-node-card.accent-purple { border-color: rgba(139, 92, 246, 0.35); }
+.adv-node-card.accent-coral { border-color: rgba(244, 63, 94, 0.35); }
+
+.adv-node-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.adv-node-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+.adv-node-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--sky-700);
+  background: var(--sky-100);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 3px;
+}
+
+.adv-node-titles h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.adv-node-sub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.adv-node-desc {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-700);
+}
+
+.adv-node-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adv-stars {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.adv-star {
+  font-size: 1.2rem;
+  color: #cbd5e1;
+}
+
+.adv-star.is-on {
+  color: #f59e0b;
+}
+
+.adv-summary-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.adv-star-lg {
+  font-size: 2rem;
+  color: #cbd5e1;
+}
+
+.adv-star-lg.is-on {
+  color: #f59e0b;
+}
+
+.adv-bonus-pill {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #f1f5f9;
+  color: var(--ink-600);
+}
+
+.adv-bonus-pill.is-found {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.adv-question-card {
+  position: relative;
+}
+
+.hidden-bonus-spot {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #fcd34d;
+  background: #fffbeb;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: pulseBonus 1.6s ease-in-out infinite;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+}
+
+@keyframes pulseBonus {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+.story-illustration-wrap {
+  margin: 12px auto 6px;
+  max-width: 320px;
+}
+
+.story-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.story-prompt-text {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--ink-900);
+  margin: 12px 0 18px;
+  text-align: center;
+}
+
+.adv-secret-clue {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--amber-600);
+}
+
+/* =========================================================
+   WhatsApp Status Share Preview Modal
+   ========================================================= */
+.share-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.share-modal-card {
+  width: min(100%, 420px);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+}
+
+.share-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.share-modal-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+
+.share-modal-hint {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-700);
+}
+
+.share-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.share-preview-img {
+  max-height: 46vh;
+  width: auto;
+  border-radius: 14px;
+  border: 2px solid var(--line-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.share-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

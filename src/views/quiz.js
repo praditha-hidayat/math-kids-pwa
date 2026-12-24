@@ -5,13 +5,16 @@ import {
   renderScaffoldHintHTML
 } from '../data/hints.js';
 import { generateSession } from '../lib/questionGen.js';
+import { shareAchievementToWAStatus } from '../lib/shareCard.js';
 import {
   addStars,
+  getAdventureProgress,
   getParentSettings,
   getTodayReport,
   recordAnswer,
   recordSessionCompleted
 } from '../lib/storage.js';
+import { renderAdventureView } from './adventure.js';
 
 const TOTAL_QUESTIONS = 10;
 
@@ -20,7 +23,9 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   let category = initialParams.category || 'mixed'; // 'mul' | 'div' | 'mixed'
   let level = initialParams.level || 'easy'; // 'easy' | 'nine' | 'core' | 'mixed'
 
-  let phase = 'setup'; // 'setup' | 'playing' | 'summary'
+  const hasPreset = Boolean(initialParams.mode || initialParams.category || initialParams.level);
+  let phase = initialParams.tab === 'adventure' ? 'adventure' : hasPreset ? 'setup' : 'chooser'; // 'chooser' | 'adventure' | 'setup' | 'playing' | 'summary'
+  let adventureCleanup = null;
   let questions = [];
   let index = 0;
   let score = 0;
@@ -192,10 +197,64 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   }
 
   function render() {
+    if (adventureCleanup) {
+      adventureCleanup();
+      adventureCleanup = null;
+    }
     ctx.setNavLocked?.(phase === 'playing');
-    if (phase === 'setup') renderSetup();
+    if (phase === 'chooser') renderChooser();
+    else if (phase === 'adventure') {
+      adventureCleanup = renderAdventureView(container, ctx, () => {
+        phase = 'chooser';
+        render();
+      });
+    } else if (phase === 'setup') renderSetup();
     else if (phase === 'playing') renderQuestion();
     else renderSummary();
+  }
+
+  function renderChooser() {
+    const adv = getAdventureProgress();
+    const advStars = Object.values(adv.starsByStage || {}).reduce((a, b) => a + b, 0);
+
+    container.innerHTML = `
+      <header class="page-header">
+        <h1>✏️ Pilih Mode Latihan</h1>
+        <p>Mau latihan bebas per level atau berpetualang menaklukkan peta tantangan?</p>
+      </header>
+
+      <div class="realm-grid">
+        <button type="button" class="realm-card realm-math" id="btn-quiz-regular">
+          <div class="realm-badge">10 Soal</div>
+          <div class="realm-icon" aria-hidden="true">✏️</div>
+          <h2>Latihan Reguler</h2>
+          <p>Pilih sendiri mode jawaban, operasi perkalian/pembagian, dan level kesulitan.</p>
+          <span class="realm-meta">🎯 Hitung target harian orang tua</span>
+          <span class="btn btn-primary btn-block">Mulai Latihan Reguler →</span>
+        </button>
+
+        <button type="button" class="realm-card realm-brain" id="btn-quiz-adventure">
+          <div class="realm-badge">6 Babak Seru</div>
+          <div class="realm-icon" aria-hidden="true">🗺️</div>
+          <h2>Mode Adventure</h2>
+          <p>Jelajahi peta tantangan +, −, ×, ÷ dari mudah sampai susah dengan soal cerita &amp; bonus tersembunyi!</p>
+          <span class="realm-meta">⭐ Bintang Peta: ${advStars}/18 • Babak ${Math.min(adv.unlockedStage, 6)}/6</span>
+          <span class="btn btn-mint btn-block">Masuk Mode Adventure →</span>
+        </button>
+      </div>
+    `;
+
+    container.querySelector('#btn-quiz-regular').addEventListener('click', () => {
+      ctx.audio.tap();
+      phase = 'setup';
+      render();
+    });
+
+    container.querySelector('#btn-quiz-adventure').addEventListener('click', () => {
+      ctx.audio.tap();
+      phase = 'adventure';
+      render();
+    });
   }
 
   function renderSetup() {
@@ -217,6 +276,11 @@ export function renderQuizView(container, ctx, initialParams = {}) {
     ];
 
     container.innerHTML = `
+      <div class="realm-topbar">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-quiz-chooser">← Pilih Mode Latihan</button>
+        <span class="badge badge-sky">✏️ Latihan Reguler</span>
+      </div>
+
       <header class="page-header">
         <h1>✏️ Latihan Soal</h1>
         <p>Main santai tanpa timer! Pahami caranya, lalu selesaikan ${TOTAL_QUESTIONS} soal seru.</p>
@@ -281,6 +345,12 @@ export function renderQuizView(container, ctx, initialParams = {}) {
         <button type="button" class="btn btn-amber btn-lg btn-block" id="btn-start-quiz">🚀 Mulai Latihan (${TOTAL_QUESTIONS} Soal)</button>
       </div>
     `;
+
+    container.querySelector('#btn-back-quiz-chooser').addEventListener('click', () => {
+      ctx.audio.tap();
+      phase = 'chooser';
+      render();
+    });
 
     container.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -513,13 +583,30 @@ export function renderQuizView(container, ctx, initialParams = {}) {
         ${dailyBannerHTML}
 
         <div class="summary-actions">
-          ${report.targetMet ? '<button type="button" class="btn btn-mint btn-lg" id="btn-to-report">📲 Kirim Laporan WA</button>' : ''}
+          <button type="button" class="btn btn-mint btn-lg" id="btn-share-wa-status">📲 Bagikan ke Status WA</button>
+          ${report.targetMet ? '<button type="button" class="btn btn-primary btn-lg" id="btn-to-report">📊 Kirim Laporan WA</button>' : ''}
           <button type="button" class="btn btn-amber btn-lg" id="btn-retry">🔄 Main Lagi</button>
           <button type="button" class="btn btn-ghost btn-lg" id="btn-setup">⚙️ Ganti Level</button>
           <button type="button" class="btn btn-soft btn-lg" id="btn-to-guide">📘 Cek Panduan</button>
         </div>
       </section>
     `;
+
+    container.querySelector('#btn-share-wa-status').addEventListener('click', () => {
+      ctx.audio.tap();
+      shareAchievementToWAStatus({
+        badgeEmoji: emoji,
+        modeLabel: '✏️ Latihan Soal',
+        title,
+        subtitle: message,
+        metrics: [
+          { value: `${score}/${questions.length}`, label: 'Benar', color: '#047857' },
+          { value: `${pct}%`, label: 'Akurasi', color: '#0369A1' },
+          { value: `+${sessionStars} ⭐`, label: 'Bintang', color: '#D97706' }
+        ],
+        onToast: ctx.showToast
+      });
+    });
 
     const toReportBtn = container.querySelector('#btn-to-report');
     if (toReportBtn) {
@@ -543,6 +630,7 @@ export function renderQuizView(container, ctx, initialParams = {}) {
   render();
 
   return () => {
+    if (adventureCleanup) adventureCleanup();
     ctx.setNavLocked?.(false);
     window.removeEventListener('keydown', onKeyDown);
   };
